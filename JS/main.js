@@ -268,22 +268,22 @@ const recipes = [
     ingredients: [
       "1/2 cup dark chocolate",
       "1/4 cup butter",
-      "1/4 cup Sodium",
+      "1/4 cup Sugar",
       "2 eggs",
       "2 tbsp flour",
       "1 tsp vanilla extract",
-      "Powdered Sodium",
+      "Powdered Sugar",
       "Fresh berries",
     ],
     instructions: [
       "Preheat oven to 425°F (220°C).",
       "Melt chocolate and butter together.",
-      "Whisk eggs and Sodium until smooth.",
+      "Whisk eggs and Sugar until smooth.",
       "Add melted chocolate mixture.",
       "Fold in flour and vanilla extract.",
       "Pour batter into greased ramekins.",
       "Bake for 10-12 minutes.",
-      "Dust with powdered Sodium and serve warm.",
+      "Dust with powdered Sugar and serve warm.",
     ],
     nutritionContent: {
       Calories: "430",
@@ -305,20 +305,11 @@ const recipes = [
     },
   },
 ];
-var imgSection = document.getElementById("imgSection");
-var infoSection = document.getElementById("infoSection");
+
 var ingredientsList = document.getElementById("ingredientsList");
 var instructionsList = document.getElementById("instructionsList");
-var nutritionGrid = document.getElementById("nutritionGrid");
 var tipsList = document.getElementById("tipsList");
-var nutritionMeta = [
-  { icon: "fa-fire", bg: "bg-warning", unit: " kcal" },
-  { icon: "fa-dumbbell", bg: "bg-primary", unit: "g" },
-  { icon: "fa-wheat-awn", bg: "bg-info", unit: "g" },
-  { icon: "fa-droplet", bg: "bg-danger", unit: "g" },
-  { icon: "fa-leaf", bg: "bg-success", unit: "g" },
-  { icon: "fa-cube", bg: "bg-secondary", unit: "mg" },
-];
+var timeAlert = document.getElementById("timeAlert");
 
 var lastIndex = -1;
 
@@ -330,62 +321,33 @@ function onAnotherRecipeClick() {
   lastIndex = index;
   var recipe = recipes[index];
 
-  imgSection.innerHTML = `
-    <img src="${recipe.imgUrl}" alt="${recipe.title}" class="recipe-image" />
-    <div class="recipe-rating">
-      <i class="fa-solid fa-star text-warning"></i>
-      <span>${recipe.rating} <small class="text-muted">(${recipe.reviews} reviews)</small></span>
-    </div>
-    <div class="stats-overlay">
-      <div class="stat-item">
-        <i class="fa-solid fa-clock"></i>
-        <span class="stat-label">Prep Time</span>
-        <span class="stat-value">${recipe.prepTime} min</span>
-      </div>
-      <div class="stat-item">
-        <i class="fa-solid fa-fire"></i>
-        <span class="stat-label">Cook Time</span>
-        <span class="stat-value">${recipe.cookTime} min</span>
-      </div>
-      <div class="stat-item">
-        <i class="fa-solid fa-users"></i>
-        <span class="stat-label">Servings</span>
-        <span class="stat-value">${recipe.servings}</span>
-      </div>
-    </div>
-  `;
+  var image = document.getElementById("recipeImage");
+  image.src = recipe.imgUrl;
+  image.alt = recipe.title;
 
-  var alertHTML = "";
+  document.getElementById("recipeRating").textContent = recipe.rating;
+  document.getElementById("recipeReviews").textContent = recipe.reviews;
+  document.getElementById("prepTime").textContent = recipe.prepTime + " min";
+  document.getElementById("cookTime").textContent = recipe.cookTime + " min";
+  document.getElementById("servings").textContent = recipe.servings;
+
+  document.getElementById("difficulty").textContent = recipe.difficulty;
+  document.getElementById("cuisine").textContent = recipe.cuisine;
+  document.getElementById("recipeTitle").textContent = recipe.title;
+  document.getElementById("recipeDescription").textContent = recipe.description;
+
   if (recipe.over45min()) {
-    alertHTML = `
-      <div class="custom-alert d-flex align-items-center">
-        <i class="fa-solid fa-triangle-exclamation fs-4"></i>
-        <div>
-          <span class="alert-title">Extended Preparation Time</span>
-          <span class="alert-text">This recipe requires more than 45 minutes to prepare. Plan accordingly!</span>
-        </div>
-      </div>`;
+    timeAlert.classList.remove("d-none");
+  } else {
+    timeAlert.classList.add("d-none");
   }
 
-  infoSection.innerHTML = `
-    <div class="d-flex justify-content-between align-items-start mb-3">
-      <div class="recipe-badges d-flex gap-2">
-        <span class="badge-custom badge-difficulty">${recipe.difficulty}</span>
-        <span class="badge-custom badge-cuisine">${recipe.cuisine}</span>
-      </div>
-      <div class="action-buttons d-flex gap-2">
-        <button class="btn rounded-2 shadow-sm" type="button">
-          <i class="fa-regular fa-bookmark"></i>
-        </button>
-        <button class="btn rounded-2 shadow-sm" type="button">
-          <i class="fa-solid fa-share-nodes"></i>
-        </button>
-      </div>
-    </div>
-    <h2 class="display-6 fw-bold mb-2">${recipe.title}</h2>
-    <p class="text-muted mb-4">${recipe.description}</p>
-    ${alertHTML}
-  `;
+  document.getElementById("calories").textContent = recipe.nutritionContent.Calories + " kcal";
+  document.getElementById("protein").textContent = recipe.nutritionContent.Protein + "g";
+  document.getElementById("carbs").textContent = recipe.nutritionContent.Carbohydrates + "g";
+  document.getElementById("fat").textContent = recipe.nutritionContent.Fat + "g";
+  document.getElementById("fiber").textContent = recipe.nutritionContent.Fiber + "g";
+  document.getElementById("sodium").textContent = recipe.nutritionContent.Sodium + "mg";
 
   var ingredientsHTML = "";
   for (var i = 0; i < recipe.ingredients.length; i++) {
@@ -406,22 +368,6 @@ function onAnotherRecipeClick() {
       </li>`;
   }
   instructionsList.innerHTML = instructionsHTML;
-
-  var nutritionHTML = "";
-  var entries = Object.entries(recipe.nutritionContent);
-  for (var i = 0; i < entries.length; i++) {
-    nutritionHTML += `
-      <div class="nutrition-card">
-        <div class="nutrition-info">
-          <div class="nutrition-icon ${nutritionMeta[i].bg}">
-            <i class="fa-solid ${nutritionMeta[i].icon}"></i>
-          </div>
-          <span class="text-muted">${entries[i][0]}</span>
-        </div>
-        <span class="fw-bold">${entries[i][1]}${nutritionMeta[i].unit}</span>
-      </div>`;
-  }
-  nutritionGrid.innerHTML = nutritionHTML;
 
   var tipsHTML = "";
   for (var i = 0; i < recipe.chiefTips.length; i++) {
